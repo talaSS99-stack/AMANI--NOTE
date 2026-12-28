@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You — Pixel Note</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #160910;
+      --grid-line: rgba(255, 110, 155, 0.12);
+      --win-bg: #fceef3;
+      --win-border: #3a1224;
+      --title-bg: #e86b92;
+      --title-text: #fff9fb;
+      --accent: #d91c4c;
+      --accent-dark: #9c0f33;
+      --bar-idle: #f3b8ca;
+      --text-main: #2b0d1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      font-family: "VT323", monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .pixel-heart {
+      position: absolute;
+      bottom: -36px;
+      width: 14px;
+      height: 12px;
+      opacity: 0.7;
+      animation: floatUp linear infinite;
+      box-shadow:
+        14px 0 0 currentColor,
+        -14px 14px 0 currentColor,
+        0 14px 0 currentColor,
+        14px 14px 0 currentColor,
+        28px 14px 0 currentColor,
+        0 28px 0 currentColor,
+        14px 28px 0 currentColor;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.75;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(-115vh) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    .window {
+      position: relative;
+      z-index: 1;
+      width: min(92vw, 430px);
+      background: var(--win-bg);
+      border: 4px solid var(--win-border);
+      box-shadow:
+        0 0 0 4px #ff9ebb,
+        10px 10px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .title-bar {
+      background: var(--title-bg);
+      color: var(--title-text);
+      padding: 10px 12px;
+      border-bottom: 4px solid var(--win-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-dot {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--win-border);
+      background: #ffe3ec;
+    }
+
+    .content {
+      padding: 26px 22px 28px;
+      text-align: center;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .envelope-wrap {
+      margin: 8px auto 22px;
+      width: 120px;
+      height: 84px;
+      position: relative;
+      border: 4px solid var(--win-border);
+      background: #ffbfd2;
+      box-shadow: 6px 6px 0 var(--win-border);
+    }
+
+    .envelope-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 48%, var(--win-border) 48%, var(--win-border) 52%, transparent 52%),
+        linear-gradient(225deg, transparent 48%, var(--win-border) 48%, var(--win-border) 52%, transparent 52%);
+    }
+
+    .pixel-btn {
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      color: #fff;
+      background: var(--accent);
+      border: 3px solid var(--win-border);
+      box-shadow: 4px 4px 0 var(--win-border);
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: transform 0.08s steps(2);
+    }
+
+    .pixel-btn:hover {
+      background: #eb2458;
+    }
+
+    .pixel-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--win-border);
+    }
+
+    .big-heart {
+      font-family: "Press Start 2P", monospace;
+      font-size: 38px;
+      color: var(--accent);
+      margin: 4px 0 16px;
+      text-shadow: 4px 4px 0 var(--win-border);
+    }
+
+    .message-text {
+      font-size: 27px;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin: 0 0 22px;
+    }
+
+    .player-box {
+      background: #fff7fa;
+      border: 3px solid var(--win-border);
+      box-shadow: 4px 4px 0 var(--win-border);
+      padding: 14px 12px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      border: 3px solid var(--win-border);
+      background: var(--accent);
+      color: #fff;
+      font-family: "Press Start 2P", monospace;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--win-border);
+      display: grid;
+      place-items: center;
+    }
+
+    .play-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--win-border);
+    }
+
+    .waveform {
+      flex: 1 1 auto;
+      height: 44px;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .wave-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--bar-idle);
+      border: 1px solid rgba(58, 18, 36, 0.35);
+      transform-origin: center;
+      transition: background-color 0.1s steps(1);
+    }
+
+    .wave-bar.active {
+      background: var(--accent);
+    }
+
+    .status-note {
+      font-size: 18px;
+      color: #7a2d4b;
+      min-height: 22px;
+      margin-bottom: 14px;
+    }
+
+    .replay-link {
+      background: transparent;
+      border: 2px solid var(--win-border);
+      color: var(--win-border);
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer"></div>
+
+  <main class="window">
+    <header class="title-bar">
+      <span>note.txt</span>
+      <div class="win-dots">
+        <span class="win-dot"></span>
+        <span class="win-dot"></span>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="screen active" id="screenEnvelope">
+        <div class="envelope-wrap" aria-hidden="true"></div>
+        <button class="pixel-btn" id="openBtn" type="button">open ♡</button>
+      </div>
+
+      <div class="screen" id="screenNote">
+        <div class="big-heart" aria-hidden="true">♥</div>
+        <p class="message-text">
+          i love you, when i’m with you, that’s the only aman i ever want. ♡
+        </p>
+
+        <div class="player-box">
+          <button class="play-btn" id="playBtn" type="button" aria-label="Play or pause">▶</button>
+          <div class="waveform" id="waveform" title="Click to seek"></div>
+        </div>
+
+        <div class="status-note" id="statusNote">mp33.mp3</div>
+        <button class="replay-link" id="replayBtn" type="button">replay</button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="audioEl" src="mp33.mp3" preload="metadata"></audio>
+
+  <script>
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartColors = ["#ff5c8d", "#ff8fab", "#d91c4c", "#ffc2d4"];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement("div");
+      h.className = "pixel-heart";
+      h.style.left = Math.random() * 100 + "%";
+      h.style.color = heartColors[i % heartColors.length];
+      h.style.animationDuration = (7 + Math.random() * 6).toFixed(1) + "s";
+      h.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+      heartsLayer.appendChild(h);
+    }
+
+    const screenEnvelope = document.getElementById("screenEnvelope");
+    const screenNote = document.getElementById("screenNote");
+    const openBtn = document.getElementById("openBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const playBtn = document.getElementById("playBtn");
+    const waveformEl = document.getElementById("waveform");
+    const statusNote = document.getElementById("statusNote");
+    const audio = document.getElementById("audioEl");
+
+    const BAR_COUNT = 24;
+    const baseHeights = [
+      32, 55, 42, 78, 92, 60, 48, 86, 100, 70, 52, 84,
+      95, 64, 44, 76, 88, 58, 72, 90, 50, 66, 46, 34
+    ];
+
+    const bars = [];
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const bar = document.createElement("div");
+      bar.className = "wave-bar";
+      bar.style.height = baseHeights[i] + "%";
+      waveformEl.appendChild(bar);
+      bars.push(bar);
+    }
+
+    let isPlaying = false;
+    let useSim = false;
+    let simProgress = 0;
+    let rafId = null;
+    let audioReady = false;
+
+    audio.addEventListener("canplaythrough", () => { audioReady = true; });
+    audio.addEventListener("error", () => {
+      audioReady = false;
+      statusNote.textContent = "mp33.mp3 not found — visual preview";
+    });
+
+    function updateBars(progress, playing) {
+      const activeIndex = Math.floor(progress * BAR_COUNT);
+      const t = performance.now() * 0.012;
+      bars.forEach((bar, idx) => {
+        bar.classList.toggle("active", idx <= activeIndex);
+        if (playing) {
+          const wave = 0.65 + 0.35 * Math.abs(Math.sin(t + idx * 0.65));
+          bar.style.height = Math.max(18, Math.min(100, baseHeights[idx] * wave)) + "%";
+        } else {
+          bar.style.height = baseHeights[idx] + "%";
+        }
+      });
+    }
+
+    function tick() {
+      if (!isPlaying) return;
+
+      if (!useSim && audio.duration && !Number.isNaN(audio.duration)) {
+        const progress = audio.currentTime / audio.duration;
+        updateBars(progress, true);
+      } else {
+        simProgress += 0.0022;
+        if (simProgress >= 1) {
+          simProgress = 0;
+          stopPlayback(true);
+          return;
+        }
+        updateBars(simProgress, true);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    async function startPlayback() {
+      isPlaying = true;
+      playBtn.textContent = "❚❚";
+      try {
+        await audio.play();
+        useSim = false;
+        statusNote.textContent = "playing mp33.mp3";
+      } catch (_) {
+        useSim = true;
+        statusNote.textContent = "upload mp33.mp3 to hear audio";
+      }
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopPlayback(reset = false) {
+      isPlaying = false;
+      playBtn.textContent = "▶";
+      cancelAnimationFrame(rafId);
+      audio.pause();
+      if (reset) {
+        audio.currentTime = 0;
+        simProgress = 0;
+      }
+      const progress = useSim ? simProgress : (audio.duration ? audio.currentTime / audio.duration : 0);
+      updateBars(progress, false);
+    }
+
+    audio.addEventListener("ended", () => stopPlayback(true));
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) stopPlayback(false);
+      else startPlayback();
+    });
+
+    waveformEl.addEventListener("click", (e) => {
+      const rect = waveformEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (!useSim && audio.duration && !Number.isNaN(audio.duration)) {
+        audio.currentTime = ratio * audio.duration;
+      } else {
+        simProgress = ratio;
+      }
+      updateBars(ratio, isPlaying);
+    });
+
+    openBtn.addEventListener("click", () => {
+      screenEnvelope.classList.remove("active");
+      screenNote.classList.add("active");
+    });
+
+    replayBtn.addEventListener("click", () => {
+      stopPlayback(true);
+      screenNote.classList.remove("active");
+      screenEnvelope.classList.add("active");
+    });
+  </script>
+</body>
+</html>
